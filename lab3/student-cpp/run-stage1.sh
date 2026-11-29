@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: run-stage1.sh [schedule.bin [searcher]]
+# Usage: run-stage1.sh [schedule.bin [queries.txt [searcher]]]
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,6 +10,9 @@ mkdir -p "$script_dir/out"
 
 if [ "$#" -eq 0 ]; then
     set -- "$script_dir/../data/schedule.bin"
+fi
+if [ "$#" -eq 1 ]; then
+    set -- "$1" "$script_dir/../data/queries.txt"
 fi
 
 exec "$script_dir/out/stage1" "$@"
