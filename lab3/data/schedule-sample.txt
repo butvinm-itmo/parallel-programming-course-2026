@@ -1,0 +1,554 @@
+Source: data/schedule.bin
+Magic: FLT1
+Airports: 400
+Airlines: 40
+Flights: 9600000
+Flight records start at byte: 1296
+
+Airports (id code)
+  0 IST
+  1 FRA
+  2 DXB
+  3 AMS
+  4 CDG
+  5 DOH
+  6 LHR
+  7 MAD
+  8 LED
+  9 LIS
+ 10 SVO
+ 11 VKO
+ 12 BER
+ 13 VIE
+ 14 PRG
+ 15 WAW
+ 16 HEL
+ 17 CPH
+ 18 OSL
+ 19 ARN
+ 20 ZRH
+ 21 GVA
+ 22 BCN
+ 23 FCO
+ 24 MXP
+ 25 ATH
+ 26 BUD
+ 27 OTP
+ 28 SOF
+ 29 BEG
+ 30 TLV
+ 31 CAI
+ 32 JED
+ 33 RUH
+ 34 AUH
+ 35 KWI
+ 36 BAH
+ 37 MCT
+ 38 TAS
+ 39 ALA
+ 40 TBS
+ 41 EVN
+ 42 GYD
+ 43 KBP
+ 44 MSQ
+ 45 RIX
+ 46 VNO
+ 47 TLL
+ 48 DUB
+ 49 BRU
+ 50 LYS
+ 51 NCE
+ 52 MRS
+ 53 HAM
+ 54 DUS
+ 55 CGN
+ 56 STR
+ 57 LEJ
+ 58 NUE
+ 59 BLQ
+ 60 VCE
+ 61 NAP
+ 62 PMO
+ 63 OPO
+ 64 FAO
+ 65 AGP
+ 66 PMI
+ 67 ALC
+ 68 SVQ
+ 69 VLC
+ 70 BIO
+ 71 KRK
+ 72 GDN
+ 73 WRO
+ 74 KTW
+ 75 EPB
+ 76 LLK
+ 77 CDD
+ 78 SFD
+ 79 BKA
+ 80 THW
+ 81 ESV
+ 82 JPX
+ 83 HPS
+ 84 PZG
+ 85 FKI
+ 86 TCO
+ 87 YBB
+ 88 VMO
+ 89 OXK
+ 90 VQI
+ 91 IYZ
+ 92 HXP
+ 93 YQZ
+ 94 ACM
+ 95 PHK
+ 96 HKT
+ 97 ZSW
+ 98 KRS
+ 99 RVV
+100 YXM
+101 CDX
+102 JPG
+103 PUV
+104 YVY
+105 GPG
+106 NKE
+107 ZUU
+108 XWL
+109 PSC
+110 SZT
+111 UBP
+112 TTF
+113 TAR
+114 UCY
+115 MVE
+116 ODZ
+117 LUE
+118 DOY
+119 IGQ
+120 DVL
+121 CSW
+122 EWY
+123 KIP
+124 VGL
+125 NCK
+126 YZS
+127 VTZ
+128 KQM
+129 JIG
+130 CRQ
+131 ZWG
+132 MSJ
+133 QFB
+134 WTV
+135 PFF
+136 JZD
+137 DQG
+138 SIJ
+139 UTL
+140 JSN
+141 PWU
+142 TVY
+143 ETT
+144 JVX
+145 JSV
+146 HCB
+147 LQD
+148 SKU
+149 GKY
+150 ACP
+151 SWV
+152 VUV
+153 LSG
+154 VKQ
+155 XPX
+156 XZW
+157 XBE
+158 AGC
+159 EIK
+160 TAO
+161 YNZ
+162 CIK
+163 QMI
+164 NAV
+165 WEQ
+166 NOI
+167 XKQ
+168 EUW
+169 XKR
+170 FRL
+171 KWH
+172 GNG
+173 ZXG
+174 MRL
+175 SBN
+176 MWU
+177 QYE
+178 PVI
+179 NMD
+180 VED
+181 ZNQ
+182 HCY
+183 VXK
+184 STT
+185 ISO
+186 DIQ
+187 JLK
+188 AMY
+189 WGK
+190 AYU
+191 FHA
+192 SAJ
+193 NBS
+194 ASW
+195 UHI
+196 YIW
+197 KPR
+198 IXD
+199 KDF
+200 TZM
+201 MTS
+202 GGN
+203 XBM
+204 IVY
+205 CSR
+206 ZZD
+207 JUI
+208 YCO
+209 VCG
+210 VBA
+211 BZD
+212 BCA
+213 KHZ
+214 HUW
+215 WEB
+216 AOD
+217 KIH
+218 GZU
+219 YEO
+220 STP
+221 SRB
+222 ZVQ
+223 BRF
+224 TCD
+225 QEC
+226 NQD
+227 BKM
+228 JNF
+229 AZO
+230 ECE
+231 TEJ
+232 YBQ
+233 EYT
+234 BAE
+235 WDU
+236 KCN
+237 BWB
+238 BPW
+239 QNQ
+240 SDJ
+241 UJM
+242 JUU
+243 BJN
+244 OQL
+245 VFF
+246 UXU
+247 NRO
+248 YXA
+249 FJG
+250 CWV
+251 IOD
+252 SSH
+253 QWQ
+254 FRE
+255 FJY
+256 MWA
+257 KFD
+258 SNH
+259 WWW
+260 FNK
+261 YYJ
+262 BFW
+263 SAO
+264 TWR
+265 UIK
+266 XVH
+267 GBK
+268 TJW
+269 LNE
+270 TZS
+271 URI
+272 EMR
+273 GAE
+274 QYA
+275 EBX
+276 PRI
+277 ACS
+278 FGU
+279 VSU
+280 CRN
+281 JQL
+282 QXE
+283 HOG
+284 PFJ
+285 TEA
+286 UHQ
+287 BMC
+288 TRZ
+289 AUI
+290 SWG
+291 PXQ
+292 BFF
+293 PHQ
+294 HBL
+295 IWC
+296 YXR
+297 OWU
+298 CHC
+299 FZL
+300 CCG
+301 CIC
+302 AHQ
+303 YCN
+304 QDT
+305 DVO
+306 UWT
+307 SXA
+308 OLX
+309 NMI
+310 CTM
+311 NSC
+312 IVT
+313 BEX
+314 ABT
+315 CLQ
+316 CXF
+317 TNL
+318 LSJ
+319 ICI
+320 JEU
+321 DPB
+322 DJL
+323 QEY
+324 WQF
+325 HUK
+326 OYV
+327 CCK
+328 LOC
+329 GOH
+330 ODL
+331 QLJ
+332 EOV
+333 LTA
+334 LXJ
+335 FHX
+336 QXJ
+337 VYR
+338 WRD
+339 CCM
+340 WEM
+341 AJX
+342 GIO
+343 VCT
+344 EDQ
+345 HSL
+346 EBY
+347 GBS
+348 YKR
+349 UQU
+350 IXS
+351 BEC
+352 MUY
+353 ICC
+354 XBD
+355 TPC
+356 MTT
+357 WPV
+358 BOU
+359 QSM
+360 CFC
+361 OBM
+362 YRE
+363 GKA
+364 WBP
+365 DGR
+366 XMN
+367 EFR
+368 GTM
+369 NYF
+370 TLE
+371 ANC
+372 FXJ
+373 SVI
+374 FAH
+375 LLN
+376 OYS
+377 ZDW
+378 IOU
+379 CGL
+380 RYZ
+381 KIV
+382 QON
+383 LEN
+384 NBF
+385 ULO
+386 WLK
+387 DYX
+388 NXA
+389 FJN
+390 NYP
+391 BKY
+392 GBH
+393 SJU
+394 LMA
+395 WQU
+396 WVD
+397 AHG
+398 QTK
+399 JTJ
+
+Airlines (id code)
+  0 TK
+  1 LH
+  2 EK
+  3 KL
+  4 AF
+  5 QR
+  6 BA
+  7 IB
+  8 SU
+  9 TP
+ 10 U6
+ 11 S7
+ 12 FZ
+ 13 PC
+ 14 W6
+ 15 FR
+ 16 U2
+ 17 LX
+ 18 OS
+ 19 SK
+ 20 AY
+ 21 LO
+ 22 OK
+ 23 BT
+ 24 A3
+ 25 RO
+ 26 FB
+ 27 JU
+ 28 MS
+ 29 RJ
+ 30 ME
+ 31 PS
+ 32 HY
+ 33 KC
+ 34 J2
+ 35 VY
+ 36 UX
+ 37 AZ
+ 38 G9
+ 39 DY
+
+First 100 flight records in file order
+dep and arr are minutes from the schedule epoch. Price is in rubles.
+flightId    dep    arr   fromId(code)  toId(code)  airlineId(code)  flightNo    price
+       0   5331   5677        54(DUS)      0(IST)            0(TK)      2961    14070
+       1   1860   2135         8(LED)    224(TCD)           33(KC)     11333     9860
+       2   8473   8837         8(LED)     11(VKO)           14(W6)     18687    20100
+       3  10151  10246         4(CDG)      5(DOH)            8(SU)     18161     3490
+       4   4070   4406       254(FRE)      2(DXB)            2(EK)     21451    13730
+       5   2371   2565        11(VKO)      2(DXB)            2(EK)     43399     8980
+       6   3360   3469         9(LIS)      6(LHR)            6(BA)      9756     4640
+       7   6186   6440         2(DXB)      9(LIS)            2(EK)     57339    12020
+       8   6392   6655         5(DOH)      6(LHR)            5(QR)     28579    11290
+       9    308    441        34(AUH)     39(ALA)           25(RO)     22279     4850
+      10   1085   1173        34(AUH)     40(TBS)           22(OK)      7114     4060
+      11   1342   1548        15(WAW)     43(KBP)           22(OK)      4731     9540
+      12   3482   3750         6(LHR)     14(PRG)           35(VY)     12558    12490
+      13   2827   3133         1(FRA)    133(QFB)            1(LH)      5367    13460
+      14   6742   6946        25(ATH)      1(FRA)            1(LH)     34100     8770
+      15   1697   1823        30(TLV)     12(BER)           28(MS)      2592     5500
+      16  11304  11504         1(FRA)      9(LIS)            9(TP)      1601     8340
+      17    495    712        10(SVO)      7(MAD)           17(LX)     16748    11590
+      18    942    993         7(MAD)      2(DXB)            7(IB)     32038     1530
+      19   7308   7461         8(LED)     19(ARN)            8(SU)     16067     5350
+      20   2291   2480         6(LHR)      1(FRA)            6(BA)      9623     8470
+      21   3671   3857         3(AMS)      6(LHR)            3(KL)      3080     8120
+      22   6753   7219         8(LED)      4(CDG)            4(AF)     16749    20490
+      23   3905   4267         8(LED)      7(MAD)            7(IB)     50734    11380
+      24   5454   5680        40(TBS)      6(LHR)            6(BA)     63693    10000
+      25   1695   1954         9(LIS)      7(MAD)            7(IB)     21794     8530
+      26   1257   1436         9(LIS)     26(BUD)           32(HY)     17807    10530
+      27   3606   3850        19(ARN)      3(AMS)            3(KL)     35081     9090
+      28   3073   3265         0(IST)      9(LIS)            0(TK)       602     7740
+      29   7901   8130         4(CDG)      6(LHR)           32(HY)     15684    13190
+      30   1069   1164         4(CDG)      5(DOH)            8(SU)      3164     2750
+      31   6593   6852         9(LIS)      7(MAD)            7(IB)     17085    10160
+      32   1093   1277         8(LED)     14(PRG)           18(OS)     17224    10880
+      33   1801   1990         6(LHR)      1(FRA)            6(BA)     55912     9310
+      34   2203   2433         4(CDG)     30(TLV)           32(HY)     15824    11500
+      35   5832   6048         3(AMS)      0(IST)            3(KL)     30658     8320
+      36   3624   3935         4(CDG)     31(CAI)            4(AF)     52402    19050
+      37   4919   5371         4(CDG)     14(PRG)           31(PS)     19686    18540
+      38   2059   2568         5(DOH)      8(LED)           35(VY)      6078    27050
+      39   7406   7633         0(IST)      4(CDG)           26(FB)     15998    11080
+      40   3195   3530        13(VIE)      5(DOH)           39(DY)      7509    15400
+      41   1271   1543        15(WAW)      8(LED)           25(RO)      7924    10670
+      42   7571   7768        11(VKO)      7(MAD)           12(FZ)      4315    12040
+      43   9587   9939        79(BKA)      3(AMS)           24(A3)     17824    15260
+      44     42    226         8(LED)     14(PRG)           18(OS)     12205     7730
+      45   3654   3940         2(DXB)      0(IST)            2(EK)     58894    14230
+      46   3401   3554         8(LED)     19(ARN)            8(SU)      9170     4320
+      47   7827   8037        10(SVO)      2(DXB)           11(S7)     13469    11090
+      48   6152   6363       129(JIG)     10(SVO)           19(SK)      9347    11730
+      49   5234   5285         7(MAD)      2(DXB)            7(IB)     16886     1510
+      50   5529   5652         6(LHR)    165(WEQ)            6(BA)     26112     5600
+      51   7359   7635         3(AMS)      8(LED)           18(OS)      3091    13000
+      52   7164   7603        46(VNO)      8(LED)           30(ME)     16033    23950
+      53   9855  10028         2(DXB)      1(FRA)           33(KC)      3312     6580
+      54   1600   1708       233(EYT)      0(IST)            0(TK)     12166     4070
+      55   7330   7520         7(MAD)      4(CDG)            7(IB)     55886     7250
+      56   1363   1472        11(VKO)      6(LHR)            6(BA)      9416     5520
+      57   2067   2195         9(LIS)      3(AMS)            3(KL)     47729     5930
+      58   5706   5991        44(MSQ)      9(LIS)           15(FR)     11149    10350
+      59    630    879         2(DXB)     12(BER)           35(VY)     11236    11730
+      60   7536   7766        30(TLV)      4(CDG)            4(AF)     40050    12140
+      61   6841   7164        11(VKO)     28(SOF)            9(TP)     16699    13550
+      62   4261   4389         3(AMS)      9(LIS)            3(KL)     14341     4660
+      63   8529   8750        12(BER)      8(LED)           32(HY)     17340    13280
+      64    183    491         1(FRA)      0(IST)            1(LH)     19799    14740
+      65   8178   8347         3(AMS)     14(PRG)           34(J2)      9720     6720
+      66   5645   5872         8(LED)      1(FRA)            1(LH)     14577     9160
+      67    958   1185         4(CDG)     23(FCO)            4(AF)     15256    13270
+      68   6850   6935         9(LIS)     12(BER)           21(LO)     28593     4530
+      69   1793   1958         0(IST)      6(LHR)            0(TK)     46828     6590
+      70   4958   5194        18(OSL)      9(LIS)            8(SU)      8152     9320
+      71  11032  11510         5(DOH)     20(ZRH)           34(J2)     21421    20830
+      72   6150   6315         0(IST)      6(LHR)            0(TK)      2165     5680
+      73   1782   2217        60(VCE)     14(PRG)            9(TP)      6161    23340
+      74   8162   8440        22(BCN)     25(ATH)           20(AY)      9495    11440
+      75  11211  11382         1(FRA)     12(BER)            1(LH)     32007     8670
+      76   8870   9091        12(BER)      8(LED)           32(HY)      5616     9780
+      77    466    655         6(LHR)      1(FRA)            6(BA)       263    10850
+      78   7711   7822        21(GVA)      0(IST)           29(RJ)      4331     5520
+      79   1478   1662        14(PRG)      8(LED)           23(BT)     16046     7310
+      80   3877   4131        49(BRU)     15(WAW)           30(ME)      8642    14900
+      81   5809   6175        25(ATH)     11(VKO)           20(AY)     11949    13280
+      82   4113   4330         7(MAD)     10(SVO)           21(LO)      7019    13670
+      83   3067   3308         5(DOH)      7(MAD)           30(ME)     12940    14360
+      84    607    866         8(LED)      9(LIS)           35(VY)     20386    13710
+      85   5847   5995        12(BER)      3(AMS)            3(KL)     38536     6520
+      86   2263   2490         0(IST)      4(CDG)           26(FB)     11605    11700
+      87   2511   2680         3(AMS)     14(PRG)           34(J2)     14876     7340
+      88    205    553        12(BER)      5(DOH)            5(QR)     59428    14880
+      89   3540   3690        10(SVO)      6(LHR)           10(U6)     14203     9890
+      90   1255   1617         8(LED)      7(MAD)            7(IB)     10414    11720
+      91     63    239        17(CPH)      7(MAD)            9(TP)      4491     6910
+      92   7511   7967         4(CDG)     25(ATH)           17(LX)       688    26320
+      93  10255  10563         0(IST)      1(FRA)           22(OK)     13085    13920
+      94   3444   3808        11(VKO)      8(LED)           14(W6)      4260    21000
+      95   2311   2820         8(LED)      5(DOH)            5(QR)     50449    16700
+      96   4613   4722         6(LHR)     11(VKO)           22(OK)     21227     5550
+      97   2719   3228         8(LED)      5(DOH)           35(VY)      4869    32770
+      98   7447   7639         9(LIS)      0(IST)            0(TK)      5457     7040
+      99   3584   3946        62(PMO)      2(DXB)            2(EK)     12687    16480
