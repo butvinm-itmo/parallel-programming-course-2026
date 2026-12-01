@@ -18,7 +18,7 @@ from time import monotonic, sleep
 LAB = Path(__file__).resolve().parents[2]
 DATA = LAB / "data"
 STAGE1 = DATA / "stage1"
-MODES = ("chunks", "round-robin", "dynamic", "pending")
+MODES = ("round-robin", "dynamic", "pending")
 SPEEDUP_MODES = [*((mode, 1) for mode in MODES), ("pending", 8), ("pending", 16)]
 QUERIES = (1, 2, 6, 11)
 CHUNK_SIZES = (1, 2, 4, 8, 16)

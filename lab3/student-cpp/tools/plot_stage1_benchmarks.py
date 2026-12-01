@@ -20,7 +20,6 @@ import matplotlib.pyplot as plt
 
 OUTPUT = Path(__file__).resolve().parents[2] / "data" / "stage1"
 COLORS = {
-    "chunks": "#395877",
     "round-robin": "#168273",
     "dynamic": "#4a6bc6",
     "pending": "#a75a35",
@@ -101,7 +100,7 @@ def plot_speedups(output, metadata, medians):
                 [4, 8, max(thread_counts)],
                 [4, 4 + 4 * efficiency_weight, 4 + 4 * efficiency_weight],
                 linestyle="-.", color="#47515b", linewidth=1.5,
-                label="Идеальное ускорение с учётом типа ядер",
+                label="Оценка по замерам P- и E-ядер",
             )
         for mode, sizes in sizes_by_mode.items():
             size = min(sizes, key=lambda value: medians["speedup", mode, cpus, value, query])

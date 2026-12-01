@@ -28,14 +28,10 @@
     "-pthread"
   ],
   "fastest_q1_at_p": {
-    "mode": "dynamic",
+    "mode": "round-robin",
     "chunk_size": 1
   },
   "speedup_modes": [
-    [
-      "chunks",
-      1
-    ],
     [
       "round-robin",
       1

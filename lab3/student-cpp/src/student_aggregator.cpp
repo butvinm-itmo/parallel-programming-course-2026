@@ -3,6 +3,7 @@
 #include "schedule.hpp"
 
 #include <algorithm>
+#include <boost/asio/experimental/parallel_group.hpp>
 #include <condition_variable>
 #include <cstdio>
 #include <list>
@@ -51,7 +52,7 @@ lab3::answer aggregate_answer(const lab3::search& s, const std::unordered_map<st
 
 class blocking_aggregator : public lab3::aggregator {
   public:
-    explicit blocking_aggregator(lab3::kit& k) : kit_(k), available_slots_(k.limits) {
+    explicit blocking_aggregator(lab3::kit& k) : kit_(k), slots_(k.limits) {
         const int pool_size = kit_.int_option("pool", 100);
         if (pool_size <= 0) {
             throw std::invalid_argument("pool must be positive");
@@ -88,7 +89,9 @@ class blocking_aggregator : public lab3::aggregator {
     };
 
     void collect_prices(
-        std::shared_ptr<const lab3::search> s, prices_callback done) {
+        std::shared_ptr<const lab3::search> s,
+        prices_callback done
+    ) {
         auto batch = std::make_shared<price_batch>();
         batch->search = std::move(s);
         batch->done = std::move(done);
@@ -124,7 +127,7 @@ class blocking_aggregator : public lab3::aggregator {
             const auto ready = ready_.wait(lock, stop, [&] {
                 const auto now = lab3::clock::now();
                 next = std::find_if(requests_.begin(), requests_.end(), [&](const price_job& req) {
-                    return req.batch->search->deadline <= now + answer_margin || available_slots_.at(req.key.airline) > 0;
+                    return req.batch->search->deadline <= now + answer_margin || slots_.at(req.key.airline) > 0;
                 });
                 return next != requests_.end();
             });
@@ -134,8 +137,8 @@ class blocking_aggregator : public lab3::aggregator {
 
             auto req = std::move(*next);
             requests_.erase(next);
-            
-            auto& slots = available_slots_.at(req.key.airline);
+
+            auto& slots = slots_.at(req.key.airline);
             const auto timeout = std::chrono::duration_cast<std::chrono::nanoseconds>(req.batch->search->remaining()) - answer_margin;
             if (timeout > 0ns) {
                 --slots;
@@ -177,7 +180,7 @@ class blocking_aggregator : public lab3::aggregator {
     }
 
     lab3::kit& kit_;
-    std::map<std::string, int> available_slots_;
+    std::map<std::string, int> slots_;
     std::mutex mutex_;
     std::condition_variable_any ready_;
     std::list<price_job> requests_;
@@ -185,5 +188,171 @@ class blocking_aggregator : public lab3::aggregator {
 };
 
 LAB3_REGISTER("blocking", blocking_aggregator);
+
+namespace asio = boost::asio;
+
+class async_aggregator : public lab3::aggregator {
+  public:
+    explicit async_aggregator(lab3::kit& k) : kit_(k) {
+        for (const auto& [airline, limit] : kit_.limits) {
+            slots_[airline].available = limit;
+        }
+        worker_ = std::jthread([this] {
+            io_.run();
+        });
+    }
+
+    ~async_aggregator() override {
+        work_.reset();
+        worker_.join();
+    }
+
+    void search(std::shared_ptr<const lab3::search> s, std::function<void(lab3::answer)> done) override {
+        asio::post(io_, [this, s = std::move(s), done = std::move(done)]() mutable {
+            collect_prices(std::move(s), std::move(done));
+        });
+    }
+
+  private:
+    static constexpr auto answer_margin = 15ms;
+
+    struct price_batch {
+        std::shared_ptr<const lab3::search> search;
+        std::unordered_map<std::string, lab3::price_result> prices;
+        std::size_t remaining = 0;
+        std::function<void(lab3::answer)> done;
+    };
+
+    struct slot_waiter {
+        asio::steady_timer& timer;
+        bool has_slot = false;
+    };
+
+    struct airline_slots {
+        int available = 0;
+        std::list<slot_waiter*> waiting;
+    };
+
+    void collect_prices(
+        std::shared_ptr<const lab3::search> s,
+        std::function<void(lab3::answer)> done
+    ) {
+        auto batch = std::make_shared<price_batch>();
+        batch->search = std::move(s);
+        batch->done = std::move(done);
+        std::vector<std::pair<lab3::price_key, lab3::price_result*>> requests;
+        for (const auto& route : batch->search->routes) {
+            for (const auto& flight : route.flights) {
+                auto key = flight.key();
+                if (kit_.limit(key.airline) <= 0) {
+                    continue;
+                }
+                auto [entry, inserted] = batch->prices.try_emplace(key.str());
+                if (inserted) {
+                    requests.emplace_back(std::move(key), &entry->second);
+                }
+            }
+        }
+
+        batch->remaining = requests.size();
+        if (requests.empty()) {
+            batch->done(aggregate_answer(*batch->search, batch->prices));
+            return;
+        }
+        for (auto& [key, price] : requests) {
+            asio::co_spawn(
+                io_,
+                get_price(std::move(key), *batch->search),
+                [batch, price](std::exception_ptr error, lab3::price_result result) {
+                    if (!error) {
+                        *price = std::move(result);
+                    }
+                    if (--batch->remaining == 0) {
+                        batch->done(aggregate_answer(*batch->search, batch->prices));
+                    }
+                }
+            );
+        }
+    }
+
+    asio::awaitable<bool> wait_for_slot(airline_slots& slots, asio::steady_timer& timer) {
+        if (slots.available > 0) {
+            --slots.available;
+            co_return true;
+        }
+
+        slot_waiter waiter{timer};
+        const auto queued = slots.waiting.insert(slots.waiting.end(), &waiter);
+        boost::system::error_code error;
+        co_await timer.async_wait(asio::redirect_error(asio::use_awaitable, error));
+        if (!waiter.has_slot) {
+            slots.waiting.erase(queued);
+        }
+        co_return waiter.has_slot;
+    }
+
+    void release_slot(airline_slots& slots) {
+        if (slots.waiting.empty()) {
+            ++slots.available;
+            return;
+        }
+        auto& next = *slots.waiting.front();
+        slots.waiting.pop_front();
+        next.has_slot = true;
+        next.timer.cancel();
+    }
+
+    asio::awaitable<lab3::price_result> get_price(lab3::price_key key, const lab3::search& s) {
+        const auto deadline = s.deadline - answer_margin;
+        if (lab3::clock::now() >= deadline) {
+            co_return lab3::price_result{};
+        }
+        auto& slots = slots_.at(key.airline);
+        asio::steady_timer timer(io_, deadline);
+        if (!co_await wait_for_slot(slots, timer)) {
+            co_return lab3::price_result{};
+        }
+
+        lab3::price_result result;
+        try {
+            if (lab3::clock::now() < deadline) {
+                result = co_await get_until_deadline(key, s.id, timer);
+                if (result.k == lab3::price_result::kind::err && lab3::clock::now() < deadline) {
+                    result = co_await get_until_deadline(key, s.id, timer);
+                }
+            }
+        } catch (const boost::system::system_error& error) {
+            std::fprintf(stderr, "search %llu: %s\n", static_cast<unsigned long long>(s.id), error.what());
+        }
+        release_slot(slots);
+        co_return result;
+    }
+
+    asio::awaitable<lab3::price_result> get_until_deadline(
+        const lab3::price_key& key,
+        uint64_t search_id,
+        asio::steady_timer& timer
+    ) {
+        auto price_request = asio::co_spawn(io_, kit_.client.async_get(key, search_id), asio::deferred);
+        auto timer_wait = timer.async_wait(asio::deferred);
+        auto group = asio::experimental::make_parallel_group(std::move(price_request), std::move(timer_wait));
+        auto [order, error, result, timer_error] = co_await group.async_wait(
+            asio::experimental::wait_for_one(),
+            asio::use_awaitable
+        );
+        if (error) {
+            std::rethrow_exception(error);
+        }
+        co_return result;
+    }
+
+    lab3::kit& kit_;
+    std::map<std::string, airline_slots> slots_;
+    asio::io_context io_{1};
+    asio::executor_work_guard<asio::io_context::executor_type> work_ = asio::make_work_guard(io_);
+    std::jthread worker_;
+};
+
+LAB3_REGISTER("async", async_aggregator);
 
 } // namespace

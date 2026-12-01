@@ -28,7 +28,6 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
-#include <utility>
 #include <vector>
 
 struct query {
@@ -225,7 +224,6 @@ search_result search_sequential(const flight_index& index, const query& query) {
 }
 
 enum class parallel_strategy {
-    chunks,
     round_robin,
     dynamic,
 };
@@ -235,30 +233,6 @@ struct Strategy {
 
     virtual ~Strategy() = default;
     virtual std::optional<flight_batch> next(std::size_t worker) = 0;
-};
-
-class Chunks : public Strategy {
-    std::vector<flight_batch> assigned_;
-
-  public:
-    Chunks(flight_batch first_flights, std::size_t thread_count)
-        : assigned_(thread_count) {
-        const auto chunk_size = first_flights.size() / thread_count;
-        const auto remainder = first_flights.size() % thread_count;
-        for (std::size_t worker = 0; worker < thread_count; ++worker) {
-            const auto begin = worker * chunk_size + std::min(worker, remainder);
-            const auto size = chunk_size + (worker < remainder);
-            assigned_[worker] = first_flights.subspan(begin, size);
-        }
-    }
-
-    std::optional<flight_batch> next(std::size_t worker) override {
-        const auto flights = std::exchange(assigned_[worker], {});
-        if (flights.empty()) {
-            return std::nullopt;
-        }
-        return flights;
-    }
 };
 
 class RoundRobin : public Strategy {
@@ -314,8 +288,6 @@ std::unique_ptr<Strategy> make_strategy(
     std::size_t chunk_size
 ) {
     switch (mode) {
-    case parallel_strategy::chunks:
-        return std::make_unique<Chunks>(first_flights, thread_count);
     case parallel_strategy::round_robin:
         return std::make_unique<RoundRobin>(first_flights, thread_count);
     case parallel_strategy::dynamic:
@@ -631,7 +603,7 @@ int main(int argc, char* argv[]) {
         (!parallel && (searcher_type != "sequential" || argc > 4 || measure_workers || measure_branches))) {
         std::cerr << "usage: " << argv[0] << " <schedule.bin> <queries.txt> [sequential]\n"
                   << "       " << argv[0] << " <schedule.bin> <queries.txt> parallel-by-first-flight <threads> "
-                  << "[chunks|round-robin|dynamic] [chunk_size]\n"
+                  << "[round-robin|dynamic] [chunk_size]\n"
                   << "       " << argv[0] << " <schedule.bin> <queries.txt> parallel-by-pending <threads> [chunk_size]\n"
                   << "chunk_size is supported by dynamic and parallel-by-pending.\n"
                   << "Diagnostics: --worker-times for either parallel mode; --branch-times for dynamic with chunk_size 1.\n";
@@ -644,15 +616,13 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    auto strategy = parallel_strategy::chunks;
+    auto strategy = parallel_strategy::round_robin;
     if (by_first_flight && argc >= 6) {
         const std::string_view name = argv[5];
-        if (name == "round-robin") {
-            strategy = parallel_strategy::round_robin;
-        } else if (name == "dynamic") {
+        if (name == "dynamic") {
             strategy = parallel_strategy::dynamic;
-        } else if (name != "chunks") {
-            std::cerr << "unknown first-flight strategy: " << name << ", expected chunks, round-robin or dynamic\n";
+        } else if (name != "round-robin") {
+            std::cerr << "unknown first-flight strategy: " << name << ", expected round-robin or dynamic\n";
             return 2;
         }
     }

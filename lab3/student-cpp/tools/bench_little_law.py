@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure get() separately and compare Little's law with the normal blocking harness.
+"""Measure get() and compare Little's law with blocking harness results.
 
 Start the airline mock and run student-cpp/build.sh before using this tool.
 """
@@ -41,15 +41,18 @@ def measure_get(port, samples):
 
 
 def measure(port, pool, rate, seconds, warmup):
+    impl = "blocking" if pool is not None else "async"
     command = [
-        CPP / "run.sh", "--impl", "blocking", "--port", str(port), "--rate", str(rate),
-        "--seconds", str(seconds), "--warmup", str(warmup), "--opt", f"pool={pool}",
+        CPP / "run.sh", "--impl", impl, "--port", str(port), "--rate", str(rate),
+        "--seconds", str(seconds), "--warmup", str(warmup),
     ]
+    if pool is not None:
+        command.extend(("--opt", f"pool={pool}"))
     output = subprocess.check_output(command, text=True, timeout=seconds + warmup + 30)
     print(output, end="", flush=True)
     [row] = [line.split() for line in output.splitlines() if line.endswith(("HOLDS", "fails"))]
     return {
-        "pool": pool,
+        **({"pool": pool} if pool is not None else {}),
         "search_rate": rate,
         "searches": int(row[1]),
         "requests_per_search": float(row[11]),
@@ -64,6 +67,24 @@ def measure(port, pool, rate, seconds, warmup):
     }
 
 
+def measure_rates(port, pool, rates, seconds, warmup):
+    rows = []
+    for rate in rates:
+        row = measure(port, pool, rate, seconds, warmup)
+        rows.append(row)
+        if row["result"] == "fails":
+            break
+    return rows
+
+
+def write_csv(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=7700)
@@ -73,6 +94,7 @@ def main():
     parser.add_argument("--seconds", type=int, default=20)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--output", type=Path, default=LAB / "data" / "stage2" / "little-law.csv")
+    parser.add_argument("--async-output", type=Path, help="also measure async on the same rates")
     args = parser.parse_args()
     if min(args.seconds, args.samples, *args.pools, *args.rates) <= 0 or args.warmup < 0:
         parser.error("rates, pools, samples and measurement duration must be positive; warm-up may be zero")
@@ -85,14 +107,10 @@ def main():
     rows = []
     summary = []
     for pool in args.pools:
-        passed = failed = None
-        for rate in args.rates:
-            row = measure(args.port, pool, rate, args.seconds, args.warmup)
-            rows.append(row)
-            if row["result"] == "fails":
-                failed = rate
-                break
-            passed = rate
+        pool_rows = measure_rates(args.port, pool, args.rates, args.seconds, args.warmup)
+        rows.extend(pool_rows)
+        passed = next((row["search_rate"] for row in reversed(pool_rows) if row["result"] == "HOLDS"), None)
+        failed = next((row["search_rate"] for row in pool_rows if row["result"] == "fails"), None)
         summary.append((pool, passed, failed))
 
     reference = next(row for row in rows if row["pool"] == max(args.pools) and row["search_rate"] == args.rates[0])
@@ -114,16 +132,16 @@ def main():
             estimated_price_requests_per_second=row["pool"] * 1000 / mean_ms,
         )
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=rows[0].keys(), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv(args.output, rows)
 
     print("pool  estimated searches/s  last HOLDS  first fails")
     for pool, passed, failed in summary:
         print(f"{pool:4} {pool / work:21.1f} {str(passed or '-'):>11} {str(failed or '-'):>12}")
     print(args.output)
+    if args.async_output:
+        async_rows = measure_rates(args.port, None, args.rates, args.seconds, args.warmup)
+        write_csv(args.async_output, async_rows)
+        print(args.async_output)
 
 
 if __name__ == "__main__":
