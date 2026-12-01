@@ -1,3 +1,5 @@
 -std=c++20
 -Wall
 -Wextra
+-isystem
+/opt/homebrew/opt/boost/include

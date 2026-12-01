@@ -6,14 +6,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 CXX=${CXX:-g++}
-FLAGS=(-O2 -std=c++20 -pthread -Wall -Wno-unused-parameter -Wno-unused-private-field)
+FLAGS=(-O2 -std=c++20 -pthread -Wall -Wno-unused-parameter -Wno-unused-private-field -Isrc)
+if boost_prefix=$(brew --prefix boost 2>/dev/null) && [ -f "$boost_prefix/include/boost/asio.hpp" ]; then
+  FLAGS+=(-isystem "$boost_prefix/include")
+fi
 KIT_SRC=(src/harness.cpp src/kit.cpp src/schedule.cpp src/airline_client.cpp src/student_aggregator.cpp)
 
 srcs=("${KIT_SRC[@]}")
-incs=()
 for a in "$@"; do
   case "$a" in
-    -I*) incs+=("$a") ;;
+    -I*) FLAGS+=("$a") ;;
     *) srcs+=("$a") ;;
   esac
 done
@@ -36,13 +38,13 @@ for s in "${srcs[@]}"; do
   fi
   if [ $stale = 1 ]; then
     echo "compiling $s"
-    "$CXX" "${FLAGS[@]}" -Isrc "${incs[@]}" -MMD -MF "$d" -c "$abs" -o "$o" &
+    "$CXX" "${FLAGS[@]}" -MMD -MF "$d" -c "$abs" -o "$o" &
     pids+=($!)
   fi
   objs+=("$o")
 done
 failed=0
-for p in "${pids[@]}"; do wait "$p" || failed=1; done
+for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || failed=1; done
 [ $failed = 0 ] || { echo "build failed" >&2; exit 1; }
 "$CXX" "${FLAGS[@]}" "${objs[@]}" -o out/harness
 echo "built $(pwd)/out/harness"

@@ -7,5 +7,9 @@ mkdir -p out
 CXX=${CXX:-g++}
 $CXX -O2 -std=c++20 -Wall tools/gen.cpp -o out/gen
 $CXX -O2 -std=c++20 -Wall tools/stage1_check.cpp -o out/stage1_check
-$CXX -O2 -std=c++20 -pthread -Wall tools/mock.cpp -o out/mock
+mock_flags=(-O2 -std=c++20 -pthread -Wall)
+if boost_prefix=$(brew --prefix boost 2>/dev/null) && [ -f "$boost_prefix/include/boost/asio.hpp" ]; then
+  mock_flags+=(-isystem "$boost_prefix/include")
+fi
+$CXX "${mock_flags[@]}" tools/mock.cpp -o out/mock
 echo "built $(pwd)/out/{gen,stage1_check,mock}"
