@@ -1,4 +1,11 @@
 BasedOnStyle: LLVM
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortLambdasOnASingleLine: None
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+BinPackArguments: false
+BinPackParameters: false
 DerivePointerAlignment: false
 PointerAlignment: Left
 IndentWidth: 4

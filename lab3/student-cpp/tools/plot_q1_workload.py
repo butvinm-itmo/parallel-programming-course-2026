@@ -85,7 +85,7 @@ def plot_search_tree(first_flights, branches_by_flight, output):
 
 
 def main():
-    data_dir = Path(__file__).resolve().parents[2] / "data"
+    data_dir = Path(__file__).resolve().parents[2] / "data" / "stage1"
     with (data_dir / "q1-workload.csv").open(encoding="utf-8", newline="") as source:
         first_flights = {row["id"]: row for row in csv.DictReader(source)}
 

@@ -13,7 +13,7 @@ if [ "$#" -eq 0 ]; then
     set -- "$script_dir/../data/schedule.bin"
 fi
 if [ "$#" -eq 1 ]; then
-    set -- "$1" "$script_dir/../data/stage1/queries.txt"
+    set -- "$1" "$script_dir/../data/queries.txt"
 fi
 
 exec "$script_dir/out/stage1" "$@"
