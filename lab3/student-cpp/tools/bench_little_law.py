@@ -82,24 +82,37 @@ def main():
     mean_ms, keys, ok = measure_get(args.port, args.samples)
     print(f"Calibration: {mean_ms:.2f} ms per get() over {args.samples} samples ({ok} OK), "
           f"{keys:.2f} unique keys per search.", flush=True)
-    work = keys * mean_ms / 1000
     rows = []
     summary = []
     for pool in args.pools:
         passed = failed = None
         for rate in args.rates:
             row = measure(args.port, pool, rate, args.seconds, args.warmup)
-            rows.append({
-                **row, "calibration_samples": args.samples, "calibration_ok": ok,
-                "mean_get_ms": mean_ms, "keys_per_search": keys,
-                "estimated_searches_per_second": pool / work,
-                "estimated_price_requests_per_second": pool * 1000 / mean_ms,
-            })
+            rows.append(row)
             if row["result"] == "fails":
                 failed = rate
                 break
             passed = rate
         summary.append((pool, passed, failed))
+
+    reference = next(row for row in rows if row["pool"] == max(args.pools) and row["search_rate"] == args.rates[0])
+    attempts = reference["requests_per_search"]
+    if attempts <= 0:
+        raise RuntimeError("no price requests in the reference measurement")
+    work = attempts * mean_ms / 1000
+    print(f"Reference: {attempts:.1f} actual requests per search at {reference['search_rate']} searches/s "
+          f"with pool={reference['pool']}, including retries.")
+    for row in rows:
+        row.update(
+            calibration_samples=args.samples,
+            calibration_ok=ok,
+            mean_get_ms=mean_ms,
+            keys_per_search=keys,
+            reference_requests_per_search=attempts,
+            estimated_busy_workers=row["price_requests_per_second"] * mean_ms / 1000,
+            estimated_searches_per_second=row["pool"] / work,
+            estimated_price_requests_per_second=row["pool"] * 1000 / mean_ms,
+        )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="", encoding="utf-8") as file:
