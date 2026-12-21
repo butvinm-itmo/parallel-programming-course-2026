@@ -1,0 +1,69 @@
+# Лабораторная работа № 4 на Tang Nano 20K
+
+Проект пока проверяет две вещи. Для платы собирается прошивка, которая мигает
+светодиодом LED0. В симуляторе отдельный модуль Verilog проходит уровень 0
+исходного [стенда](../harness.py). Для сборки и тестов плата не нужна.
+
+## Быстрый старт
+
+Нужны GNU Make, [uv](https://docs.astral.sh/uv/), Python 3.11+ и Icarus Verilog
+с командами `iverilog` и `vvp`. Проверено с Icarus 13.0. Из корня репозитория
+выполните следующие команды.
+
+```sh
+cd lab4/student-verilog
+make setup
+make check
+make integration
+```
+
+`make setup` устанавливает в `.venv` версии из [uv.lock](uv.lock), включая
+[YoWASP](https://yowasp.org/) для Yosys и nextpnr, Apicula для упаковки прошивки,
+cocotb для симуляции и ty для проверки типов. Первый запуск компилирует
+WebAssembly и сохраняет кеш в `.venv/wasm`.
+
+| Команда | Что проверяет или создаёт |
+|---|---|
+| `make check` | Линт, автономные тесты и полная сборка без обращения к плате |
+| `make lint` | Icarus, проверка всех модулей в Yosys и `ty check sim` |
+| `make sim` | Период LED0, задержки передачи, правильный и ошибочный ответ брокера |
+| `make sim WAVES=1` | Дополнительно пишет `build/top/top.fst` и `build/broker_ping/broker_ping.fst` для GTKWave |
+| `make integration` | Запускает локальный брокер и симулятор для уровня 0 |
+| `make synth` | Синтезирует [top.v](rtl/top.v) в `build/top.json` |
+| `make pnr` | Размещает и трассирует схему, пишет `build/pnr.log` и `build/timing.json` |
+| `make bitstream` | Собирает `build/top.fs` для Tang Nano 20K |
+| `make clean` | Удаляет каталог `build/` |
+
+## Проверка на плате
+
+Целевая микросхема — GW2AR-LV18QN88C8/I7. Для nextpnr и Apicula используем
+семейство `GW2A-18C`. В [ограничениях](constraints/tangnano20k.cst) заданы только
+вход тактового сигнала 27 МГц на выводе 4 и LED0 с активным низким уровнем
+на выводе 15. См. [пример Sipeed](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/led.html)
+и [назначение выводов в Apicula](https://github.com/YosysHQ/apicula/blob/master/examples/tangnano20k.cst).
+
+Для загрузки нужен [openFPGALoader](https://trabucayre.github.io/openFPGALoader/guide/first-steps.html).
+В Manjaro и Arch пакет называется `openfpgaloader`. Makefile ищет программу
+в `.tools/usr/bin` и в системном PATH. Команда `make loader-check` проверяет
+наличие платы в списке поддерживаемых моделей без доступа к USB.
+
+Подключите Tang Nano 20K по USB и выполните `make load`, чтобы временно загрузить
+прошивку в SRAM. LED0 должен менять состояние каждые полсекунды. После отключения
+питания содержимое SRAM теряется. Команда оставляет флеш-память без изменений.
+
+## Где подключить Ethernet
+
+[broker_ping.v](rtl/broker_ping.v) после синхронного сброса передаёт `PING\n`
+и ожидает `PONG\n`. В каждом направлении байт передаётся по положительному фронту
+`clk`, когда одновременно выставлены `valid` и `ready`. До приёма байта
+отправитель удерживает его на шине. После ответа `done` и признак ошибки
+`error` сохраняются до следующего сброса.
+
+В [тесте](sim/test_broker_ping.py) cocotb передаёт байты из RTL в сокет Python
+и возвращает ответ по одному байту. Сам стенд слушает `127.0.0.1` на динамическом
+порту. Для физической платы понадобится доступный ей адрес и порт брокера.
+
+Модуль обмена пока работает отдельно от `top`. Следующий шаг — подтвердить модель
+Ethernet-контроллера и распиновку модуля, затем подключить к этим двум потокам
+драйвер сокета через SPI. Назначения выводов для Ethernet и LCD пока открыты.
+Обработка заказов уровней 1–4 остаётся в [реализации на Python](../student-python/).
