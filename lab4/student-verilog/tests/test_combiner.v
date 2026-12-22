@@ -48,14 +48,30 @@ module test_combiner;
         end
     endtask
 
+    task check_leds(input [5:0] expected);
+        integer on_cycles;
+        begin
+            on_cycles = 0;
+            repeat (4096) begin
+                @(negedge clk);
+                if (~led_n === expected)
+                    on_cycles = on_cycles + 1;
+                else if (led_n !== 6'b111111)
+                    $fatal(1, "Bad LED count");
+            end
+            if (on_cycles != 256) $fatal(1, "Bad LED duty cycle: %0d/4096", on_cycles);
+        end
+    endtask
+
     initial begin
         #2000;
         check_frame("a,books,500,PAID|b,books,12,PAID|c,toys,400,PENDING|d,electronics,25,PAID|",
                     {320'd0, 64'd25, 64'd0, 64'd512});
+        check_leds(6'd1);
         check_frame("x,beauty,5000000000,PAID|y,books,40,CANCELLED|",
                     {64'd5000000000, 448'd0});
-        if (~led_n !== 6'd2) $fatal(1, "Bad LED count");
-        $display("PASS: UART framing, CSV parsing, 64-bit totals, filtering, chunk reset, LEDs");
+        check_leds(6'd2);
+        $display("PASS: UART framing, CSV parsing, 64-bit totals, filtering, chunk reset, LED PWM");
         $finish;
     end
 

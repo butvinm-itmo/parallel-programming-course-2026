@@ -8,10 +8,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [
-    "cocotb>=2,<3",
-    "ty",
-]
+dev = ["ty"]
 
 [tool.ty.environment]
-extra-paths = ["../student-python/src", "demo"]
+extra-paths = ["../student-python/src", "src"]

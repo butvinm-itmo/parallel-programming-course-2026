@@ -15,8 +15,14 @@ module combiner #(parameter integer DIV = 59) (
     reg [87:0] category = 0;
     reg [63:0] amount = 0;
     reg [63:0] status = 0;
+
+    // Active-low LEDs, 1/16 duty cycle at 27 MHz / 4096 (~6.6 kHz).
     reg [5:0] chunks = 0;
-    assign led_n = ~chunks;
+    reg [11:0] pwm = 0;
+    always @(posedge clk)
+        pwm <= pwm + 1'b1;
+
+    assign led_n = (pwm < 12'd256) ? ~chunks : 6'b111111;
 
     wire clear = received && ch == 8'h02;
     wire row_end = received && ch == "|";
