@@ -3,6 +3,21 @@
 На уровне 2 плата выполняет фильтрацию и локальную агрегацию заказов через USB.
 Отдельно доступны прошивка для проверки LED0 и симуляция уровня 0.
 
+## Как устроен проект
+
+| Сценарий | С чего начать | Как запустить |
+|---|---|---|
+| Агрегация заказов на плате, уровень 2 | [demo/worker.py](demo/worker.py) связывает брокер с [demo/combiner.v](demo/combiner.v) через [UART](demo/uart.v). Выводы платы задаёт [demo/combiner.cst](demo/combiner.cst). | `make demo-load`, затем `make demo` |
+| Проверка платы | [rtl/top.v](rtl/top.v) мигает светодиодом LED0. Для этой прошивки используется [отдельный файл выводов](constraints/tangnano20k.cst). | `make load` |
+| Проверка связи со стендом, уровень 0 | [sim/run.py](sim/run.py) запускает [rtl/broker_ping.v](rtl/broker_ping.v) в симуляторе. [Тест](sim/test_broker_ping.py) передаёт байты по TCP. | `make integration` |
+
+Для демонстрации начните с функции `mapper` в [worker.py](demo/worker.py).
+Она получает пачку, вызывает `combine` для обмена с платой, публикует суммы
+и подтверждает пачку. Маршрутизация и редьюсеры взяты из
+[версии на Python](../student-python/src/student_worker.py).
+Команда `make load` заменяет демо в SRAM мигающим светодиодом.
+Вернуть демо можно командой `make demo-load`.
+
 ## Демонстрация на плате за 40 секунд
 
 Подключите Tang Nano 20K одним USB-кабелем. В каталоге `lab4/student-verilog`
@@ -58,7 +73,9 @@ WebAssembly и сохраняет кеш в `.venv/wasm`.
 
 | Команда | Что проверяет или создаёт |
 |---|---|
-| `make check` | Линт, автономные тесты и полная сборка без обращения к плате |
+| `make check` | Проверяет модули из `rtl/`, запускает тесты из `sim/` и собирает прошивку LED0 |
+| `make demo-test` | Проверяет типы в `demo/worker.py` и запускает [тест агрегации](demo/test_combiner.v) |
+| `make demo-build` | Собирает `build/combiner.fs` для уровня 2 без загрузки на плату |
 | `make lint` | Icarus, проверка всех модулей в Yosys и `ty check sim` |
 | `make sim` | Период LED0, задержки передачи, правильный и ошибочный ответ брокера |
 | `make sim WAVES=1` | Дополнительно пишет `build/top/top.fst` и `build/broker_ping/broker_ping.fst` для GTKWave |
@@ -77,7 +94,7 @@ WebAssembly и сохраняет кеш в `.venv/wasm`.
 |---|---|---|
 | [<img src="hardware/IMG_20261221_175200.jpg" width="160" alt="Лицевая сторона Tang Nano 20K">](hardware/IMG_20261221_175200.jpg) | **Sipeed Tang Nano 20K** с ПЛИС Gowin GW2AR | [Обратная сторона](hardware/IMG_20261221_175208.jpg) · [Штыревые разъёмы](hardware/IMG_20261221_175215.jpg) · [Упаковка](hardware/IMG_20261221_175139.jpg) |
 | [<img src="hardware/IMG_20261221_175222.jpg" width="160" alt="Символьный ЖК-дисплей МЭЛТ">](hardware/IMG_20261221_175222.jpg) | **МЭЛТ MT-16S2H-2YLG** на две строки по 16 символов | [Маркировка на обороте](hardware/IMG_20261221_175234.jpg) |
-| [<img src="hardware/IMG_20261221_175245.jpg" width="160" alt="Ethernet-модуль с разъёмом RJ45">](hardware/IMG_20261221_175245.jpg) | **Ethernet-модуль** с разъёмом HanRun HR961160C. Модель контроллера пока не подтверждена. | [Макетная плата, провода и USB-кабель](hardware/IMG_20261221_175238.jpg) |
+| [<img src="hardware/IMG_20261221_175245.jpg" width="160" alt="Ethernet-модуль с разъёмом RJ45">](hardware/IMG_20261221_175245.jpg) | **Ethernet-модуль** с разъёмом HanRun HR961160C. Модель контроллера пока не подтверждена. | [Выводы MI и RST](hardware/IMG_20261222_100833.jpg) · [Выводы CS, SCK и MO](hardware/IMG_20261222_100841.jpg) · [Макетная плата, провода и USB-кабель](hardware/IMG_20261221_175238.jpg) |
 
 ## Проверка на плате
 
