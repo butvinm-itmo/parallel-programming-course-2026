@@ -54,13 +54,34 @@ build/top.pnr.json: build/top.json $(CST)
 build/top.fs: build/top.pnr.json
 	$(PACK) -d $(FAMILY) -o $@ $<
 
-loader-check load: private export LD_LIBRARY_PATH := $(CURDIR)/.tools/usr/lib$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
+loader-check load demo-load: private export LD_LIBRARY_PATH := $(CURDIR)/.tools/usr/lib$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
 loader-check:
 	$(LOADER) --list-boards | grep -w tangnano20k
 
 # Explicit, volatile SRAM load only. Never part of check.
 load: build/top.fs loader-check
 	$(LOADER) -b tangnano20k -m $<
+
+.PHONY: demo-build demo-load demo-test demo
+demo-build: build/combiner.fs
+
+build/combiner.fs: demo/uart.v demo/combiner.v demo/combiner.cst Makefile uv.lock | build
+	$(YOSYS) -q -l build/combiner-synth.log -p 'read_verilog demo/uart.v demo/combiner.v; synth_gowin -top combiner -json build/combiner.json; check -assert'
+	$(NEXTPNR) --device $(DEVICE) --vopt family=$(FAMILY) --vopt cst=demo/combiner.cst \
+		--freq 27 --json build/combiner.json --write build/combiner.pnr.json --log build/combiner-pnr.log
+	$(PACK) -d $(FAMILY) -o $@ build/combiner.pnr.json
+
+demo-load: build/combiner.fs loader-check
+	$(LOADER) -b tangnano20k -m $<
+
+demo-test: | build
+	ty check --python /usr/bin/python3 --extra-search-path ../student-python/src demo/worker.py
+	iverilog -g2012 -Wall -s test_combiner -o build/test_combiner demo/*.v
+	vvp build/test_combiner
+
+SEED ?= 404
+demo:
+	/usr/bin/python3 ../harness.py --level 2 --seed $(SEED) --map-workers 1 --timeout 180 --cmd /usr/bin/python3 demo/worker.py
 
 clean:
 	rm -rf build

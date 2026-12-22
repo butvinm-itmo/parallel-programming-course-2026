@@ -12,3 +12,6 @@ dev = [
     "cocotb>=2,<3",
     "ty",
 ]
+
+[tool.ty.environment]
+extra-paths = ["../student-python/src", "demo"]
